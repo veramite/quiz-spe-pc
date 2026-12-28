@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Spé PC : pour toi ?">
+<title>La spé est-elle faite pour toi ?</title>
+<style>
+  :root{
+    --bg:#f5f0e6; --fg:#1d1b18; --muted:#6f675b; --accent:#c2410c;
+    --surface:#ebe4d5; --line:#cfc6b3;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:var(--bg); color:var(--fg);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+    display:flex; justify-content:center;
+    min-height:100dvh;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    -webkit-tap-highlight-color:transparent; user-select:none;
+  }
+  .wrap{width:100%; max-width:1000px; padding:40px 40px 56px; display:flex; flex-direction:column}
+  .top{border-top:3px solid var(--fg); padding-top:20px}
+  .label{margin:0; font-size:20px; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:var(--accent)}
+  .bar{height:2px; background:var(--line); margin:22px 0 12px}
+  .fill{height:2px; width:0; background:var(--accent); transition:width .3s ease}
+  .row{display:flex; justify-content:space-between; align-items:baseline; gap:16px}
+  .count{margin:0; font-size:19px; color:var(--muted); letter-spacing:.06em}
+  .reset{background:none; border:0; padding:6px 0; cursor:pointer; font:inherit; font-size:19px; color:var(--muted); text-decoration:underline}
+  .reset:active{color:var(--accent)}
+  h1{font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:50px; line-height:1.22; margin:60px 0 0; letter-spacing:-.01em}
+  .hint{margin:26px 0 0; font-size:23px; color:var(--muted); max-width:760px; line-height:1.4}
+  .choices{display:flex; gap:28px; margin-top:56px}
+  .choice{
+    flex:1; min-height:140px; cursor:pointer;
+    background:#fffdf9; color:var(--fg); border:2px solid var(--fg); border-radius:0;
+    font:inherit; font-size:34px; font-weight:700; letter-spacing:.16em;
+  }
+  .choice:active{background:var(--surface); color:var(--accent); border-color:var(--accent)}
+  .verdict{font-family:Georgia,serif; font-size:62px; line-height:1.12; margin:34px 0 0; letter-spacing:-.01em}
+  .score{font-family:Georgia,serif; font-size:92px; line-height:1; margin:32px 0 0}
+  .msg{font-family:Georgia,serif; font-size:31px; line-height:1.4; margin:26px 0 0; max-width:820px}
+  .note{margin:30px 0 0; font-size:21px; color:var(--muted); max-width:820px}
+  .next{
+    margin-top:44px; cursor:pointer; background:var(--fg); color:var(--bg);
+    border:0; border-radius:0; padding:26px 48px; font:inherit;
+    font-size:27px; font-weight:700; letter-spacing:.06em; align-self:flex-start;
+  }
+  .next:active{background:var(--accent)}
+  [hidden]{display:none !important}
+  @media (max-width:900px){
+    .wrap{padding:26px 22px 40px}
+    .label{font-size:17px}
+    h1{font-size:34px; margin-top:32px}
+    .hint{font-size:19px; margin-top:16px}
+    .choices{flex-direction:column; gap:16px; margin-top:32px}
+    .choice{min-height:104px; font-size:30px}
+    .verdict{font-size:42px; margin-top:22px}
+    .score{font-size:74px}
+    .msg{font-size:24px; margin-top:18px}
+    .note{font-size:18px}
+    .next{padding:22px 34px; font-size:24px; margin-top:28px}
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <p class="label">Vrai ou faux · spécialité physique-chimie</p>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div class="row">
+      <p class="count" id="count">Question 1 sur 10</p>
+      <button class="reset" id="reset">Recommencer</button>
+    </div>
+  </header>
+
+  <section id="game">
+    <h1 id="question">Chargement…</h1>
+    <p class="hint">Réponds ce qui est vrai pour toi, sans chercher à bien répondre : il n’y a pas de bon choix, seulement ta façon de travailler.</p>
+    <div class="choices">
+      <button class="choice" id="btnTrue">VRAI</button>
+      <button class="choice" id="btnFalse">FAUX</button>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <p class="label">Résultat</p>
+    <p class="score" id="score">0 / 10</p>
+    <h2 class="verdict" id="verdict"></h2>
+    <p class="msg" id="message"></p>
+    <p class="note">Aucune réponse n’était meilleure qu’une autre, et rien n’est définitif : c’est une base pour en parler sur le stand.</p>
+    <button class="next" id="again">Recommencer</button>
+  </section>
+</main>
+
+<script>
+/* a = réponse qui va dans le sens de la spécialité (true = VRAI, false = FAUX) */
+var Q = [
+  { t: "J’apprends mieux en refaisant des exercices qu’en relisant mes notes.", a: true },
+  { t: "En TP, je préfère suivre un protocole déjà écrit plutôt que chercher moi-même.", a: false },
+  { t: "Quand un résultat ne tombe pas juste, je le refais pour trouver l’erreur.", a: true },
+  { t: "Un schéma ou un graphique me parle plus qu’un paragraphe de texte.", a: true },
+  { t: "Je préfère les matières où il faut surtout apprendre par cœur.", a: false },
+  { t: "Un appareil en panne m’intéresse plus qu’il ne m’agace.", a: true },
+  { t: "Je préfère une expérience rapide et spectaculaire à une mesure qui dure.", a: false },
+  { t: "J’aime qu’on me donne la méthode étape par étape, sans avoir à la chercher.", a: false },
+  { t: "Je vérifie mes résultats avant de rendre, même quand je crois avoir juste.", a: true },
+  { t: "Je préfère les maths quand elles restent abstraites, sans application concrète.", a: false }
+];
+
+var i = 0, oui = 0;
+var el = {
+  fill: document.getElementById('fill'),
+  count: document.getElementById('count'),
+  question: document.getElementById('question'),
+  game: document.getElementById('game'),
+  end: document.getElementById('end'),
+  score: document.getElementById('score'),
+  verdict: document.getElementById('verdict'),
+  message: document.getElementById('message'),
+  btnTrue: document.getElementById('btnTrue'),
+  btnFalse: document.getElementById('btnFalse'),
+  reset: document.getElementById('reset'),
+  again: document.getElementById('again')
+};
+
+function render(){
+  el.game.hidden = false;
+  el.end.hidden = true;
+  el.question.textContent = Q[i].t;
+  el.count.textContent = 'Question ' + (i + 1) + ' sur ' + Q.length;
+  el.fill.style.width = (i / Q.length * 100) + '%';
+}
+
+function answer(v){
+  if (v === Q[i].a) { oui++; }
+  i++;
+  if (i < Q.length) {
+    render();
+  } else {
+    finish();
+  }
+}
+
+function finish(){
+  el.game.hidden = true;
+  el.end.hidden = false;
+  el.fill.style.width = '100%';
+  el.count.textContent = 'Terminé';
+  el.score.textContent = oui + ' sur ' + Q.length;
+  var v, m;
+  if (oui >= 8) {
+    v = 'La spé devrait bien te convenir.';
+    m = 'Ta façon de travailler colle à ce qu’on demande : essayer, mesurer, revenir sur une erreur. Le programme devrait te plaire.';
+  } else if (oui >= 5) {
+    v = 'Ça peut très bien coller.';
+    m = 'Une partie de tes habitudes va dans ce sens, l’autre non. C’est le cas de beaucoup d’élèves de 3e : ça se joue surtout sur la motivation.';
+  } else {
+    v = 'Ce n’est pas la voie la plus évidente.';
+    m = 'Ta façon de travailler est ailleurs, et ce n’est pas un défaut. Regarde aussi les autres spécialités : le plus important est de choisir une matière qui t’intéresse vraiment.';
+  }
+  el.verdict.textContent = v;
+  el.message.textContent = m;
+}
+
+function reset(){
+  i = 0; oui = 0;
+  render();
+}
+
+el.btnTrue.addEventListener('click', function(){ answer(true); });
+el.btnFalse.addEventListener('click', function(){ answer(false); });
+el.reset.addEventListener('click', reset);
+el.again.addEventListener('click', reset);
+
+document.addEventListener('keydown', function(e){
+  if (el.game.hidden) { return; }
+  var k = e.key.toLowerCase();
+  if (k === '1' || k === 'v') { answer(true); }
+  if (k === '2' || k === 'f') { answer(false); }
+});
+
+render();
+</script>
+</body>
+</html>
