@@ -31,6 +31,8 @@
   .count{margin:0; font-size:19px; color:var(--muted); letter-spacing:.06em}
   .reset{background:none; border:0; padding:6px 0; cursor:pointer; font:inherit; font-size:19px; color:var(--muted); text-decoration:underline}
   .reset:active{color:var(--accent)}
+  .acts{display:flex; gap:26px; align-items:baseline}
+  .reset[disabled]{opacity:.35; text-decoration:none}
   h1{font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:50px; line-height:1.22; margin:60px 0 0; letter-spacing:-.01em}
   .hint{margin:26px 0 0; font-size:23px; color:var(--muted); max-width:760px; line-height:1.4}
   .choices{display:flex; gap:28px; margin-top:56px}
@@ -40,6 +42,7 @@
     font:inherit; font-size:34px; font-weight:700; letter-spacing:.16em;
   }
   .choice:active{background:var(--surface); color:var(--accent); border-color:var(--accent)}
+  .choice.picked{background:var(--fg); color:var(--bg)}
   .verdict{font-family:Georgia,serif; font-size:62px; line-height:1.12; margin:34px 0 0; letter-spacing:-.01em}
   .score{font-family:Georgia,serif; font-size:92px; line-height:1; margin:32px 0 0}
   .msg{font-family:Georgia,serif; font-size:31px; line-height:1.4; margin:26px 0 0; max-width:820px}
@@ -50,6 +53,9 @@
     font-size:27px; font-weight:700; letter-spacing:.06em; align-self:flex-start;
   }
   .next:active{background:var(--accent)}
+  .endrow{display:flex; gap:22px; align-items:center; flex-wrap:wrap}
+  .back2{background:none; border:2px solid var(--fg); color:var(--fg); padding:24px 30px; cursor:pointer; font:inherit; font-size:24px; font-weight:700; letter-spacing:.04em}
+  .back2:active{border-color:var(--accent); color:var(--accent)}
   [hidden]{display:none !important}
   @media (max-width:900px){
     .wrap{padding:26px 22px 40px}
@@ -73,7 +79,10 @@
     <div class="bar"><div class="fill" id="fill"></div></div>
     <div class="row">
       <p class="count" id="count">Question 1 sur 10</p>
-      <button class="reset" id="reset">Recommencer</button>
+      <div class="acts">
+        <button class="reset" id="back" hidden>Retour</button>
+        <button class="reset" id="reset">Recommencer</button>
+      </div>
     </div>
   </header>
 
@@ -92,7 +101,10 @@
     <h2 class="verdict" id="verdict"></h2>
     <p class="msg" id="message"></p>
     <p class="note">Aucune réponse n’était meilleure qu’une autre, et rien n’est définitif : c’est une base pour en parler sur le stand.</p>
-    <button class="next" id="again">Recommencer</button>
+    <div class="endrow">
+      <button class="next" id="again">Recommencer</button>
+      <button class="back2" id="backEnd">Revoir la dernière question</button>
+    </div>
   </section>
 </main>
 
@@ -111,7 +123,7 @@ var Q = [
   { t: "Je préfère les maths quand elles restent abstraites, sans application concrète.", a: false }
 ];
 
-var i = 0, oui = 0;
+var i = 0, answers = [];
 var el = {
   fill: document.getElementById('fill'),
   count: document.getElementById('count'),
@@ -124,8 +136,16 @@ var el = {
   btnTrue: document.getElementById('btnTrue'),
   btnFalse: document.getElementById('btnFalse'),
   reset: document.getElementById('reset'),
+  back: document.getElementById('back'),
+  backEnd: document.getElementById('backEnd'),
   again: document.getElementById('again')
 };
+
+function score(){
+  var n = 0;
+  for (var k = 0; k < answers.length; k++) { if (answers[k] === Q[k].a) { n++; } }
+  return n;
+}
 
 function render(){
   el.game.hidden = false;
@@ -133,10 +153,18 @@ function render(){
   el.question.textContent = Q[i].t;
   el.count.textContent = 'Question ' + (i + 1) + ' sur ' + Q.length;
   el.fill.style.width = (i / Q.length * 100) + '%';
+  el.back.hidden = (i === 0);
+  setPressed();
+}
+
+function setPressed(){
+  el.btnTrue.classList.toggle('picked', answers[i] === true);
+  el.btnFalse.classList.toggle('picked', answers[i] === false);
 }
 
 function answer(v){
-  if (v === Q[i].a) { oui++; }
+  if (i >= Q.length) { return; }
+  answers[i] = v;
   i++;
   if (i < Q.length) {
     render();
@@ -145,13 +173,20 @@ function answer(v){
   }
 }
 
+function back(){
+  if (i === 0) { return; }
+  i = (i >= Q.length) ? Q.length - 1 : i - 1;
+  render();
+}
+
 function finish(){
   el.game.hidden = true;
   el.end.hidden = false;
   el.fill.style.width = '100%';
   el.count.textContent = 'Terminé';
-  el.score.textContent = oui + ' sur ' + Q.length;
+  el.score.textContent = score() + ' sur ' + Q.length;
   var v, m;
+  var oui = score();
   if (oui >= 8) {
     v = 'La spé devrait bien te convenir.';
     m = 'Ta façon de travailler colle à ce qu’on demande : essayer, mesurer, revenir sur une erreur. Le programme devrait te plaire.';
@@ -167,13 +202,15 @@ function finish(){
 }
 
 function reset(){
-  i = 0; oui = 0;
+  i = 0; answers = [];
   render();
 }
 
 el.btnTrue.addEventListener('click', function(){ answer(true); });
 el.btnFalse.addEventListener('click', function(){ answer(false); });
 el.reset.addEventListener('click', reset);
+el.back.addEventListener('click', back);
+el.backEnd.addEventListener('click', back);
 el.again.addEventListener('click', reset);
 
 document.addEventListener('keydown', function(e){
@@ -181,6 +218,7 @@ document.addEventListener('keydown', function(e){
   var k = e.key.toLowerCase();
   if (k === '1' || k === 'v') { answer(true); }
   if (k === '2' || k === 'f') { answer(false); }
+  if (k === 'arrowleft' || k === 'backspace') { back(); e.preventDefault(); }
 });
 
 render();
