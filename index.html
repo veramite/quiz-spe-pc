@@ -32,8 +32,8 @@
   .reset{background:none; border:0; padding:6px 0; cursor:pointer; font:inherit; font-size:19px; color:var(--muted); text-decoration:underline}
   .reset:active{color:var(--accent)}
   h1{font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:50px; line-height:1.22; margin:60px 0 0; letter-spacing:-.01em}
-  .hint{margin:26px 0 0; font-size:24px; color:var(--muted)}
-  .choices{display:flex; gap:28px; margin-top:60px}
+  .hint{margin:26px 0 0; font-size:23px; color:var(--muted); max-width:760px; line-height:1.4}
+  .choices{display:flex; gap:28px; margin-top:56px}
   .choice{
     flex:1; min-height:140px; cursor:pointer;
     background:#fffdf9; color:var(--fg); border:2px solid var(--fg); border-radius:0;
@@ -54,15 +54,15 @@
   @media (max-width:900px){
     .wrap{padding:26px 22px 40px}
     .label{font-size:17px}
-    h1{font-size:35px; margin-top:34px}
-    .hint{font-size:20px; margin-top:18px}
-    .choices{flex-direction:column; gap:16px; margin-top:34px}
+    h1{font-size:34px; margin-top:32px}
+    .hint{font-size:19px; margin-top:16px}
+    .choices{flex-direction:column; gap:16px; margin-top:32px}
     .choice{min-height:104px; font-size:30px}
     .verdict{font-size:42px; margin-top:22px}
     .score{font-size:74px}
     .msg{font-size:24px; margin-top:18px}
     .note{font-size:18px}
-    .next{padding:22px 34px; font-size:24px; margin-top:30px}
+    .next{padding:22px 34px; font-size:24px; margin-top:28px}
   }
 </style>
 </head>
@@ -79,7 +79,7 @@
 
   <section id="game">
     <h1 id="question">Chargement…</h1>
-    <p class="hint">Réponds vite, sans réfléchir trop longtemps.</p>
+    <p class="hint">Réponds ce qui est vrai pour toi, sans chercher à bien répondre : il n’y a pas de bon choix, seulement ta façon de travailler.</p>
     <div class="choices">
       <button class="choice" id="btnTrue">VRAI</button>
       <button class="choice" id="btnFalse">FAUX</button>
@@ -91,7 +91,7 @@
     <p class="score" id="score">0 / 10</p>
     <h2 class="verdict" id="verdict"></h2>
     <p class="msg" id="message"></p>
-    <p class="note">Ce n’est pas un test d’admission et rien n’est définitif : c’est une base pour en parler.</p>
+    <p class="note">Aucune réponse n’était meilleure qu’une autre, et rien n’est définitif : c’est une base pour en parler sur le stand.</p>
     <button class="next" id="again">Recommencer</button>
   </section>
 </main>
@@ -99,16 +99,16 @@
 <script>
 /* a = réponse qui va dans le sens de la spécialité (true = VRAI, false = FAUX) */
 var Q = [
-  { t: "Quand un appareil tombe en panne, j’ai envie de comprendre pourquoi.", a: true },
-  { t: "Je préfère apprendre une formule par cœur sans chercher d’où elle vient.", a: false },
-  { t: "Refaire une mesure trois fois pour être sûr ne m’ennuie pas.", a: true },
-  { t: "J’aime quand les maths servent à décrire quelque chose de réel.", a: true },
-  { t: "Un graphique ou un tableau de chiffres me décourage tout de suite.", a: false },
-  { t: "Quand une expérience rate, j’abandonne et je passe à autre chose.", a: false },
-  { t: "Travailler à deux sur une manipulation ne me dérange pas.", a: true },
-  { t: "Écrire une conclusion claire après une expérience m’ennuie.", a: false },
-  { t: "Je préfère qu’on me donne la réponse plutôt que de la chercher.", a: false },
-  { t: "Je peux travailler un peu chaque semaine plutôt que la veille.", a: true }
+  { t: "J’apprends mieux en refaisant des exercices qu’en relisant mes notes.", a: true },
+  { t: "En TP, je préfère suivre un protocole déjà écrit plutôt que chercher moi-même.", a: false },
+  { t: "Quand un résultat ne tombe pas juste, je le refais pour trouver l’erreur.", a: true },
+  { t: "Un schéma ou un graphique me parle plus qu’un paragraphe de texte.", a: true },
+  { t: "Je préfère les matières où il faut surtout apprendre par cœur.", a: false },
+  { t: "Un appareil en panne m’intéresse plus qu’il ne m’agace.", a: true },
+  { t: "Je préfère une expérience rapide et spectaculaire à une mesure qui dure.", a: false },
+  { t: "J’aime qu’on me donne la méthode étape par étape, sans avoir à la chercher.", a: false },
+  { t: "Je vérifie mes résultats avant de rendre, même quand je crois avoir juste.", a: true },
+  { t: "Je préfère les maths quand elles restent abstraites, sans application concrète.", a: false }
 ];
 
 var i = 0, oui = 0;
@@ -153,14 +153,14 @@ function finish(){
   el.score.textContent = oui + ' sur ' + Q.length;
   var v, m;
   if (oui >= 8) {
-    v = 'Oui, la spé est faite pour toi.';
-    m = 'Tu as déjà les réflexes qui comptent : chercher, mesurer, recommencer. La spécialité devrait te plaire, et le travail régulier fera le reste.';
+    v = 'La spé devrait bien te convenir.';
+    m = 'Ta façon de travailler colle à ce qu’on demande : essayer, mesurer, revenir sur une erreur. Le programme devrait te plaire.';
   } else if (oui >= 5) {
     v = 'Ça peut très bien coller.';
-    m = 'Une partie des réflexes est déjà là. Le reste s’apprend en première, surtout si le programme t’attire. Viens poser tes questions au stand.';
+    m = 'Une partie de tes habitudes va dans ce sens, l’autre non. C’est le cas de beaucoup d’élèves de 3e : ça se joue surtout sur la motivation.';
   } else {
     v = 'Ce n’est pas la voie la plus évidente.';
-    m = 'Ce n’est pas un verdict : si les expériences et le programme te donnent envie, ça vaut la discussion. Sinon, d’autres spécialités correspondent peut-être mieux à ta façon de travailler.';
+    m = 'Ta façon de travailler est ailleurs, et ce n’est pas un défaut. Regarde aussi les autres spécialités : le plus important est de choisir une matière qui t’intéresse vraiment.';
   }
   el.verdict.textContent = v;
   el.message.textContent = m;
