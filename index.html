@@ -9,7 +9,7 @@
 <style>
   :root{
     --bg:#f5f0e6; --fg:#1d1b18; --muted:#6f675b; --accent:#c2410c;
-    --surface:#ebe4d5; --line:#cfc6b3; --ok:#2f6b3f; --no:#a3341f;
+    --surface:#ebe4d5; --line:#cfc6b3;
   }
   *{box-sizing:border-box}
   html{-webkit-text-size-adjust:100%}
@@ -31,21 +31,21 @@
   .count{margin:0; font-size:19px; color:var(--muted); letter-spacing:.06em}
   .reset{background:none; border:0; padding:6px 0; cursor:pointer; font:inherit; font-size:19px; color:var(--muted); text-decoration:underline}
   .reset:active{color:var(--accent)}
-  h1{font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:52px; line-height:1.2; margin:64px 0 0; letter-spacing:-.01em}
+  h1{font-family:Georgia,"Times New Roman",serif; font-weight:500; font-size:50px; line-height:1.22; margin:60px 0 0; letter-spacing:-.01em}
   .hint{margin:26px 0 0; font-size:24px; color:var(--muted)}
-  .choices{display:flex; gap:28px; margin-top:64px}
+  .choices{display:flex; gap:28px; margin-top:60px}
   .choice{
     flex:1; min-height:140px; cursor:pointer;
     background:#fffdf9; color:var(--fg); border:2px solid var(--fg); border-radius:0;
     font:inherit; font-size:34px; font-weight:700; letter-spacing:.16em;
   }
   .choice:active{background:var(--surface); color:var(--accent); border-color:var(--accent)}
-  .verdict{font-family:Georgia,serif; font-size:64px; line-height:1.12; margin:36px 0 0; letter-spacing:-.01em}
-  .score{font-family:Georgia,serif; font-size:96px; line-height:1; margin:34px 0 0}
-  .msg{font-family:Georgia,serif; font-size:32px; line-height:1.4; margin:26px 0 0; max-width:820px}
+  .verdict{font-family:Georgia,serif; font-size:62px; line-height:1.12; margin:34px 0 0; letter-spacing:-.01em}
+  .score{font-family:Georgia,serif; font-size:92px; line-height:1; margin:32px 0 0}
+  .msg{font-family:Georgia,serif; font-size:31px; line-height:1.4; margin:26px 0 0; max-width:820px}
   .note{margin:30px 0 0; font-size:21px; color:var(--muted); max-width:820px}
   .next{
-    margin-top:46px; cursor:pointer; background:var(--fg); color:var(--bg);
+    margin-top:44px; cursor:pointer; background:var(--fg); color:var(--bg);
     border:0; border-radius:0; padding:26px 48px; font:inherit;
     font-size:27px; font-weight:700; letter-spacing:.06em; align-self:flex-start;
   }
@@ -54,15 +54,15 @@
   @media (max-width:900px){
     .wrap{padding:26px 22px 40px}
     .label{font-size:17px}
-    h1{font-size:36px; margin-top:34px}
+    h1{font-size:35px; margin-top:34px}
     .hint{font-size:20px; margin-top:18px}
-    .choices{flex-direction:column; gap:16px; margin-top:36px}
+    .choices{flex-direction:column; gap:16px; margin-top:34px}
     .choice{min-height:104px; font-size:30px}
-    .verdict{font-size:44px; margin-top:24px}
-    .score{font-size:76px}
+    .verdict{font-size:42px; margin-top:22px}
+    .score{font-size:74px}
     .msg{font-size:24px; margin-top:18px}
     .note{font-size:18px}
-    .next{padding:22px 34px; font-size:24px; margin-top:32px}
+    .next{padding:22px 34px; font-size:24px; margin-top:30px}
   }
 </style>
 </head>
@@ -97,17 +97,18 @@
 </main>
 
 <script>
+/* a = réponse qui va dans le sens de la spécialité (true = VRAI, false = FAUX) */
 var Q = [
-  "Quand un appareil tombe en panne, j’ai envie de comprendre pourquoi.",
-  "Je fais plus confiance à une mesure qu’à une opinion.",
-  "Refaire une mesure trois fois pour être sûr ne m’ennuie pas.",
-  "J’aime les maths quand elles servent à décrire quelque chose de réel.",
-  "Me tromper et recommencer ne me bloque pas.",
-  "Travailler à deux sur une manipulation ne me dérange pas.",
-  "J’aime écrire une conclusion claire après une expérience.",
-  "Les graphiques, les unités et les chiffres ne me font pas peur.",
-  "Je peux travailler un peu chaque semaine plutôt que la veille.",
-  "Comprendre le monde compte plus pour moi que la note."
+  { t: "Quand un appareil tombe en panne, j’ai envie de comprendre pourquoi.", a: true },
+  { t: "Je préfère apprendre une formule par cœur sans chercher d’où elle vient.", a: false },
+  { t: "Refaire une mesure trois fois pour être sûr ne m’ennuie pas.", a: true },
+  { t: "J’aime quand les maths servent à décrire quelque chose de réel.", a: true },
+  { t: "Un graphique ou un tableau de chiffres me décourage tout de suite.", a: false },
+  { t: "Quand une expérience rate, j’abandonne et je passe à autre chose.", a: false },
+  { t: "Travailler à deux sur une manipulation ne me dérange pas.", a: true },
+  { t: "Écrire une conclusion claire après une expérience m’ennuie.", a: false },
+  { t: "Je préfère qu’on me donne la réponse plutôt que de la chercher.", a: false },
+  { t: "Je peux travailler un peu chaque semaine plutôt que la veille.", a: true }
 ];
 
 var i = 0, oui = 0;
@@ -129,13 +130,13 @@ var el = {
 function render(){
   el.game.hidden = false;
   el.end.hidden = true;
-  el.question.textContent = Q[i];
+  el.question.textContent = Q[i].t;
   el.count.textContent = 'Question ' + (i + 1) + ' sur ' + Q.length;
   el.fill.style.width = (i / Q.length * 100) + '%';
 }
 
 function answer(v){
-  if (v) { oui++; }
+  if (v === Q[i].a) { oui++; }
   i++;
   if (i < Q.length) {
     render();
@@ -149,7 +150,7 @@ function finish(){
   el.end.hidden = false;
   el.fill.style.width = '100%';
   el.count.textContent = 'Terminé';
-  el.score.textContent = oui + ' oui sur ' + Q.length;
+  el.score.textContent = oui + ' sur ' + Q.length;
   var v, m;
   if (oui >= 8) {
     v = 'Oui, la spé est faite pour toi.';
@@ -177,8 +178,9 @@ el.again.addEventListener('click', reset);
 
 document.addEventListener('keydown', function(e){
   if (el.game.hidden) { return; }
-  if (e.key === '1' || e.key.toLowerCase() === 'v') { answer(true); }
-  if (e.key === '2' || e.key.toLowerCase() === 'f') { answer(false); }
+  var k = e.key.toLowerCase();
+  if (k === '1' || k === 'v') { answer(true); }
+  if (k === '2' || k === 'f') { answer(false); }
 });
 
 render();
